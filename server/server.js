@@ -5,25 +5,33 @@
 const express = require("express");
 const cors = require("cors");
 const dotenv = require("dotenv");
+const helmet = require("helmet");
+const rateLimit = require("express-rate-limit");
 const connectDB = require("./config/db");
+const errorHandler = require("./middleware/errorHandler");
 
 // Load environment variables from .env file
 dotenv.config();
 
-// Connect to MongoDB
-connectDB();
-
 const app = express();
 
 // ── Middleware ─────────────────────────────
-// Allow requests from any origin (update in production to your Netlify URL)
 app.use(
   cors({
-    origin:
-      process.env.NODE_ENV === "production"
-        ? process.env.FRONTEND_URL // e.g. https://your-site.netlify.app
-        : "http://localhost:3000",
+    origin: process.env.NODE_ENV === "production"
+      ? process.env.FRONTEND_URL
+      : ["http://localhost:3000", "http://localhost:5173"],
     credentials: true,
+  }),
+);
+app.use(helmet());
+app.use(
+  "/api",
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 100,
+    standardHeaders: "draft-7",
+    legacyHeaders: false,
   }),
 );
 
@@ -35,6 +43,7 @@ app.use(express.json());
 app.use("/api/users", require("./routes/userRoutes"));
 app.use("/api/products", require("./routes/productRoutes"));
 app.use("/api/orders", require("./routes/orderRoutes"));
+app.use("/api/categories", require("./routes/categoryRoutes"));
 
 // ── Health Check ──────────────────────────
 // Visit http://localhost:5000/api/health to confirm the server is running
@@ -49,16 +58,24 @@ app.use((req, res) => {
 
 // ── Error Handler ─────────────────────────
 // Catches any errors thrown in route handlers
-app.use((err, req, res, next) => {
-  console.error("Server Error:", err.message);
-  res.status(err.status || 500).json({
-    message: err.message || "Internal Server Error",
-  });
-});
+app.use(errorHandler);
 
 // ── Start Server ──────────────────────────
 const PORT = process.env.PORT || 5000;
-app.listen(PORT, () => {
-  console.log(`\n🚀 Server running on http://localhost:${PORT}`);
-  console.log(`📦 Environment: ${process.env.NODE_ENV}`);
-});
+
+const startServer = async () => {
+  try {
+    await connectDB();
+    app.listen(PORT, () => {
+      console.log(`\nServer running on http://localhost:${PORT}`);
+      console.log(`Environment: ${process.env.NODE_ENV || "development"}`);
+    });
+  } catch (error) {
+    console.error("MongoDB connection failed:", error.message);
+    process.exitCode = 1;
+  }
+};
+
+startServer();
+
+module.exports = app;

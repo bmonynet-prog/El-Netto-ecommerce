@@ -1,20 +1,31 @@
 const jwt = require("jsonwebtoken");
+const User = require("../models/User");
 
-module.exports = (req, res, next) => {
+module.exports = async (req, res, next) => {
   const authHeader = req.headers.authorization || "";
   const token = authHeader.startsWith("Bearer ")
     ? authHeader.slice(7)
     : null;
 
   if (!token) {
-    return res.status(401).json({ message: "No token provided" });
+    const error = new Error("No token provided");
+    error.status = 401;
+    return next(error);
   }
 
   try {
     const payload = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = { id: payload.id };
+    const user = await User.findById(payload.id);
+    if (!user) {
+      const error = new Error("User not found");
+      error.status = 401;
+      return next(error);
+    }
+    req.user = user;
     return next();
   } catch (error) {
-    return res.status(401).json({ message: "Invalid token" });
+    error.status = error.status || 401;
+    error.message = error.status === 401 ? "Invalid or expired token" : error.message;
+    return next(error);
   }
 };

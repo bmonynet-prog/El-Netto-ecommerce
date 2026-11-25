@@ -14,7 +14,7 @@ function Register() {
   };
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form className="auth-form" onSubmit={handleSubmit}>
       <h2>Register</h2>
       <input
         placeholder="Name"
