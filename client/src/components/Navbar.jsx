@@ -23,7 +23,10 @@ function Navbar() {
             </span>
           </NavLink>
           {user ? (
-            <NavLink to="/account">Account</NavLink>
+            <>
+              {user.role === "admin" && <NavLink to="/admin">Admin</NavLink>}
+              <NavLink to="/account">Account</NavLink>
+            </>
           ) : (
             <NavLink className="nav-cta" to="/login">
               Login

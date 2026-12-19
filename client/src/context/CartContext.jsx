@@ -20,15 +20,16 @@ export function CartProvider({ children }) {
 
   const addToCart = (product, quantity = 1) => {
     setCart((currentCart) => {
+      if (product.stock != null && product.stock < 1) return currentCart;
       const existing = currentCart.find((item) => item.id === product.id);
       if (existing) {
         return currentCart.map((item) =>
           item.id === product.id
-            ? { ...item, quantity: item.quantity + quantity }
+            ? { ...item, quantity: Math.min(item.stock ?? 100, item.quantity + quantity) }
             : item,
         );
       }
-      return [...currentCart, { ...product, quantity }];
+      return [...currentCart, { ...product, quantity: Math.min(product.stock ?? 100, quantity) }];
     });
   };
 
@@ -55,7 +56,7 @@ export function CartProvider({ children }) {
   const value = useMemo(() => {
     const itemCount = cart.reduce((total, item) => total + item.quantity, 0);
     const total = cart.reduce(
-      (sum, item) => sum + item.price * item.quantity,
+      (sum, item) =>       sum + (item.finalPrice ?? item.price) * item.quantity,
       0,
     );
     return {

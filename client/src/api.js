@@ -4,14 +4,14 @@ const apiBaseUrl = import.meta.env.VITE_API_URL || "http://localhost:5000";
 
 const API = axios.create({
   baseURL: apiBaseUrl,
+  withCredentials: true,
 });
 
-API.interceptors.request.use((req) => {
-  const token = localStorage.getItem("token");
-  if (token) {
-    req.headers.Authorization = `Bearer ${token}`;
+API.interceptors.response.use(undefined, (error) => {
+  if (error.response?.status === 401) {
+    window.dispatchEvent(new Event("auth:unauthorized"));
   }
-  return req;
+  return Promise.reject(error);
 });
 
 export default API;

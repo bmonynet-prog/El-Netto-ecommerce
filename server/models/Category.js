@@ -15,6 +15,10 @@ const categorySchema = new mongoose.Schema(
       lowercase: true,
       trim: true,
     },
+    description: { type: String, trim: true, maxlength: 2000, default: "" },
+    image: { type: String, trim: true, default: "" },
+    sortOrder: { type: Number, min: 1, max: 12, required: true },
+    isActive: { type: Boolean, default: true },
   },
   { timestamps: true },
 );

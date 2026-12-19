@@ -5,6 +5,7 @@ import { CartContext } from "../context/CartContext";
 function Checkout() {
   const { cart, total } = useContext(CartContext);
   const navigate = useNavigate();
+  const [submitting, setSubmitting] = useState(false);
   const [shipping, setShipping] = useState({
     fullName: "",
     email: "",
@@ -19,7 +20,12 @@ function Checkout() {
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    navigate("/payment", { state: { shipping } });
+    const idempotencyKey = crypto.randomUUID
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    sessionStorage.setItem("pendingCheckout", JSON.stringify({ shipping, idempotencyKey }));
+    setSubmitting(true);
+    navigate("/payment", { state: { shipping, idempotencyKey } });
   };
 
   return (
@@ -50,8 +56,8 @@ function Checkout() {
             City
             <input name="city" value={shipping.city} onChange={handleChange} required />
           </label>
-          <button className="primary-btn" type="submit">
-            Continue to Payment
+          <button className="primary-btn" type="submit" disabled={submitting}>
+            {submitting ? "Continuing..." : "Continue to Payment"}
           </button>
         </form>
         <aside className="order-summary">
@@ -59,7 +65,7 @@ function Checkout() {
           {cart.map((item) => (
             <div className="summary-row" key={item.id}>
               <span>{item.name} x {item.quantity}</span>
-              <strong>${item.price * item.quantity}</strong>
+              <strong>${((item.finalPrice ?? item.price) * item.quantity).toFixed(2)}</strong>
             </div>
           ))}
           <div className="summary-total">

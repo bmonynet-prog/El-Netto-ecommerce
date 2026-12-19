@@ -24,6 +24,16 @@ const errorHandler = (err, req, res, next) => {
     message = "Invalid resource identifier";
   }
 
+  if (err.name === "MulterError") {
+    status = 400;
+    message =
+      err.code === "LIMIT_FILE_SIZE"
+        ? "Uploaded file exceeds the 5 MB limit"
+        : err.field === "imageFile"
+          ? "Invalid product image upload"
+          : "Invalid payment proof upload";
+  }
+
   if (process.env.NODE_ENV !== "test") {
     console.error("Server Error:", err);
   }

@@ -1,14 +1,9 @@
 const express = require("express");
-const auth = require("../middleware/auth");
-const admin = require("../middleware/admin");
-const {
-  listCategories,
-  createCategory,
-} = require("../controllers/categoryController");
+const { listCategories, getCategory } = require("../controllers/categoryController");
 
 const router = express.Router();
 
 router.get("/", listCategories);
-router.post("/", auth, admin, createCategory);
+router.get("/:id", getCategory);
 
 module.exports = router;

@@ -1,16 +1,17 @@
 import { Link } from "react-router-dom";
 import ProductCard from "../components/ProductCard";
-import { products } from "../data/products";
+import useProducts from "../hooks/useProducts";
 
 function Home() {
+  const { products, loading, error } = useProducts();
+
   return (
     <main>
       <section className="hero-section">
-        <p className="eyebrow">Fresh arrivals every week</p>
-        <h1>Shop everyday essentials with a smoother checkout.</h1>
+        <p className="eyebrow">Computer accessories for work and play</p>
+        <h1>Upgrade your setup with the right accessories.</h1>
         <p className="hero-subtitle">
-          Curated home, tech and lifestyle picks, with simple ordering and
-          secure payment.
+          Browse keyboards, audio, monitors, laptop accessories, and more.
         </p>
         <div className="hero-actions">
           <Link className="primary-btn" to="/shop">
@@ -25,13 +26,18 @@ function Home() {
       <section className="product-section" aria-labelledby="featured-title">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">Featured picks</p>
-            <h2 id="featured-title">Featured products</h2>
+            <p className="eyebrow">From the catalog</p>
+            <h2 id="featured-title">Computer accessories</h2>
           </div>
           <Link to="/shop">View all products</Link>
         </div>
+        {loading && <p role="status">Loading products...</p>}
+        {error && <p role="alert">{error}</p>}
+        {!loading && !error && !products.length && (
+          <p>No products are available right now.</p>
+        )}
         <div className="product-grid">
-          {products.map((product) => (
+          {products.slice(0, 4).map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
         </div>
